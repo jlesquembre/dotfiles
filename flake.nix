@@ -47,7 +47,7 @@
 
     flake-utils.url = "github:numtide/flake-utils";
 
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
+    # determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
 
   };
 

@@ -96,7 +96,7 @@
             # (/. + configDir + "/cachix.nix")
             (/. + configDir + "/network.nix")
             inputs.sops-nix.nixosModules.sops
-            inputs.determinate.nixosModules.default
+            # inputs.determinate.nixosModules.default
           ]
           ++ host-options.nixos-modules or [ ]
 

@@ -32,13 +32,13 @@ in
 
   nixpkgs.flake.setNixPath = false;
 
-  environment.etc."determinate/config.json".text = ''
-    {
-      "garbageCollector": {
-        "strategy": "disabled"
-      }
-    }
-  '';
+  # environment.etc."determinate/config.json".text = ''
+  #   {
+  #     "garbageCollector": {
+  #       "strategy": "disabled"
+  #     }
+  #   }
+  # '';
 
   nix = {
     channel.enable = false;
