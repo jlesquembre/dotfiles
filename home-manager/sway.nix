@@ -434,6 +434,11 @@ in
   services.swaync = {
     enable = true;
     style = builtins.readFile ../dotfiles/swaync.css;
+    settings = {
+      timeout = 8; # default for normal notifications
+      timeout-low = 5; # low urgency
+      timeout-critical = 20; # critical urgency (set 0 to keep forever)
+    };
   };
 
   services.avizo = {

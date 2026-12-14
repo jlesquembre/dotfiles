@@ -346,7 +346,7 @@ in
       roboto-mono
       roboto-slab
       source-code-pro
-      ttf_bitstream_vera
+      ttf-bitstream-vera
       ubuntu-classic
       unifont
     ];
