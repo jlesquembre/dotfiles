@@ -29,7 +29,7 @@ in
 
   imports = [
     ./custom-options.nix
-    ./sway.nix
+    ./noctalia.nix
     ./fish.nix
     ./custom-scripts.nix
     ./lf
@@ -57,7 +57,6 @@ in
     # inputs.githud.packages."${system}".default
     # inputs.ghostty.packages.${system}.default
     caddy
-    clipman
     # deadbeef # ???
     zenity
     google-chrome
@@ -309,7 +308,7 @@ in
     DOCKER_BUILDKIT = "1";
     # FONTCONFIG_FILE = "${pkgs.fontconfig.out}/etc/fonts/fonts.conf";
     MOZ_ENABLE_WAYLAND = "1";
-    XDG_CURRENT_DESKTOP = "sway"; # https://github.com/emersion/xdg-desktop-portal-wlr/issues/20
+    # XDG_CURRENT_DESKTOP = "umbriel";
     XDG_SESSION_TYPE = "wayland";
   };
 

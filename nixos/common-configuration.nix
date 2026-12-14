@@ -127,6 +127,7 @@ in
     delta
     gitFull
     tig
+    luciole
   ];
 
   systemd.user.services."app-com.mitchellh.ghostty" = {
@@ -224,30 +225,18 @@ in
 
   services.systembus-notify.enable = true;
 
-  programs.sway = {
+  programs.umbriel.enable = true;
+  programs.noctalia = {
     enable = true;
-    extraPackages = with pkgs; [
-      # mako
-      wofi
-      wdisplays
-      waybar
-      swaylock
-      swayidle
-      # (xwayland.overrideAttrs (attrs: { meta.priority = 1; }))
-      kanshi
-      xdg-desktop-portal-wlr
-      sway-contrib.grimshot
-      slurp
-      grim
-    ];
-    wrapperFeatures.gtk = true;
+    systemd.enable = true;
+    recommendedServices.enable = false;
   };
 
-  services.displayManager.gdm = {
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    autoSuspend = false;
   };
 
+  # TODO remove?
   services.xserver.enable = true;
   services.xserver.xkb.layout = "us";
   services.xserver.displayManager.session = [
@@ -316,6 +305,8 @@ in
       "libvirtd"
       # sops-nix group
       config.users.groups.keys.name
+    ]
+    ++ lib.optionals (config.users.groups ? wpa_supplicant) [
       config.users.groups.wpa_supplicant.name
     ];
     openssh.authorizedKeys.keys = ssh-auth-keys;

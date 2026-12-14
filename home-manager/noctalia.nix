@@ -1,0 +1,386 @@
+{ pkgs, ... }:
+let
+  kanshiConfig = pkgs.writeTextFile {
+    name = "kanshi_config";
+    text = ''
+      profile {
+        output eDP-1 disable
+        output HDMI-A-2 position 0,0
+      }
+      profile {
+        output eDP-1 enable position 0,0
+      }
+      profile {
+        output eDP-1 disable
+        output "Goldstar Company Ltd LG ULTRAWIDE 0x00003BCB" enable position 0,0
+      }
+      profile {
+        output eDP-1 disable
+        output "Goldstar Company Ltd LG HDR 4K 0x0000972A" enable scale 1.7 position 0,0
+      }
+      profile {
+        output eDP-1 disable
+        output "Dell Inc. DELL S2722QC 54PYLD3" enable scale 1.5 position 0,0
+      }
+    '';
+    destination = "/kanshi/config";
+  };
+
+  pass-menu = pkgs.writeScriptBin "pass-menu" ''
+    #!/usr/bin/env bash
+
+    shopt -s nullglob globstar
+
+    otp=0
+    if [[ $1 == "--otp" ]]; then
+      otp=1
+      shift
+    fi
+
+    prefix=''${PASSWORD_STORE_DIR-~/.password-store}
+    password_files=( "$prefix"/**/*.gpg )
+    password_files=( "''${password_files[@]#"$prefix"/}" )
+    password_files=( "''${password_files[@]%.gpg}" )
+
+    prompt="PASS > "
+    if [[ $otp -eq 1 ]]; then
+      prompt="OTP > "
+    fi
+
+    password=$(printf '%s\n' "''${password_files[@]}" | "${pkgs.noctalia}/bin/noctalia" dmenu -p "$prompt")
+
+    [[ -n $password ]] || exit
+
+    if [[ $otp -eq 0 ]]; then
+      pass show -c "$password" 2>/dev/null
+    else
+      pass otp -c "$password" 2>/dev/null
+    fi
+  '';
+in
+{
+
+  programs.noctalia = {
+    enable = true;
+    package = null;
+    checkConfig = true;
+    settings = {
+      shell = {
+        show_close_buttons = true;
+        launcher = {
+          app_grid = false;
+          default_view = "recent";
+          show_session_button = true;
+          show_settings_button = true;
+        };
+        panel = {
+          launcher_placement = "floating";
+          launcher_position = "center";
+          clipboard_placement = "floating";
+          clipboard_position = "center";
+        };
+        screenshot = {
+          copy_to_clipboard = true;
+          save_to_file = true;
+          format = "png";
+          annotate = false;
+        };
+
+        # Noctalia shell keybinds do not allow Super/Windows.
+        # Keep session actions close to old Sway shortcuts as panel-local mnemonics.
+        session.actions = [
+          {
+            action = "lock";
+            enabled = true;
+            shortcut = "b";
+          }
+          {
+            action = "lock_and_suspend";
+            enabled = true;
+            shortcut = "s";
+          }
+          {
+            action = "reboot";
+            enabled = true;
+            shortcut = "o";
+          }
+          {
+            action = "shutdown";
+            enabled = true;
+            shortcut = "p";
+          }
+          {
+            action = "logout";
+            enabled = true;
+            shortcut = "q";
+          }
+        ];
+      };
+
+      bar.default = {
+        position = "bottom";
+        thickness = 44;
+        reserve_space = true;
+        start = [
+          "launcher"
+          "wallpaper"
+          "workspaces"
+        ];
+        center = [ "clock" ];
+        end = [
+          "cpu"
+          "ram"
+          "disk"
+          "media"
+          "tray"
+          "notifications"
+          "clipboard"
+          "network"
+          "bluetooth"
+          "volume"
+          "brightness"
+          "battery"
+          "control-center"
+          "session"
+        ];
+      };
+
+      widget = {
+        cpu = {
+          type = "sysmon";
+          stat = "cpu_usage";
+        };
+        ram = {
+          type = "sysmon";
+          stat = "ram_used";
+        };
+        disk = {
+          type = "sysmon";
+          stat = "disk_free";
+        };
+      };
+
+      lockscreen = {
+        enabled = true;
+        lock_before_suspend = true;
+      };
+
+      idle = {
+        behavior_order = [
+          "lock"
+          "screen-off"
+          "lock-and-suspend"
+        ];
+        behavior = {
+          lock = {
+            enabled = true;
+            timeout = 150.0;
+            action = "lock";
+          };
+          screen-off = {
+            enabled = true;
+            timeout = 300.0;
+            action = "screen_off";
+          };
+          lock-and-suspend = {
+            enabled = true;
+            timeout = 1800.0;
+            action = "lock_and_suspend";
+          };
+        };
+      };
+    };
+  };
+
+  # Modified keyboard for developers
+  # See http://wiki.linuxquestions.org/wiki/List_of_keysyms
+  home.file.dev-keyboard = {
+    target = ".xkb/symbols/isodev";
+    text = ''
+      partial default alphanumeric_keys
+      xkb_symbols "basic" {
+
+          name[Group1]="ISO keyboard for developers";
+
+          //include "latin(type4)"
+          //include "level3(ralt_switch)"
+          include "us(altgr-intl)"
+          include "level3(caps_switch)"
+          modifier_map  Control { <CAPS>, <LCTL> };
+
+          key <AE01> {[           1,           exclam,      exclamdown,          bar   ]};
+          key <AE02> {[           2,               at                                  ]};
+          key <AE06> {[           6,      asciicircum                                  ]};
+
+          key <AE07> {[           7,        ampersand                                  ]};
+          key <AE08> {[           8,         asterisk                                  ]};
+          key <AE09> {[           9,        parenleft                                  ]};
+          key <AE10> {[           0,       parenright                                  ]};
+
+          key <AD03> {[           e,                E,        EuroSign,     sterling   ]};
+          key <AD09> {[           o,                O,       masculine                 ]};
+
+          key <AC01> {[           a,                A,     ordfeminine                 ]};
+          key <AC02> {[           s,                S,          ssharp                 ]};
+
+          key <AC10> {[   semicolon,            colon,  dead_diaeresis                 ]};
+          key <AC11> {[  apostrophe,         quotedbl,      dead_acute                 ]};
+
+          key <MENU> {[  dead_acute,   dead_diaeresis                                  ]};
+          key <LSGT> {[   backslash,              bar                                  ]};
+          key <AB06> {[           n,                N,          ntilde,       Ntilde   ]};
+          key <AB07> {[           m,                M,              mu,           mu   ]};
+          key <AB08> {[       comma,             less                                  ]};
+          key <AB09> {[      period,          greater                                  ]};
+          key <AB10> {[       slash,         question,    questiondown,    dead_hook   ]};
+
+          key <CAPS>  {  symbols[Group1]=[ Control_L ] };
+      };
+    '';
+  };
+
+  xdg.configFile."umbriel/config.toml".text = ''
+    [input.keyboard]
+    layout = "isodev"
+
+    [layout]
+    mode = "stacking"
+
+    [layout.tabs]
+    default_display = "tabbed"
+    wrap_focus = true
+    scroll_switches_tabs = true
+
+    [appearance.tab_bar]
+    style = "titles"
+    title_format = "{title}"
+    position = "top"
+    visible = true
+    title_align = "center"
+
+    [keybinds]
+    # Keep close to old Sway shortcuts where it makes sense.
+    "Mod" = "spawn noctalia msg panel-toggle launcher"
+    "Mod+Return" = "spawn ghostty"
+    "Mod+Space" = "spawn ghostty -e fish"
+    "Mod+Shift+Space" = "spawn alacritty"
+    "Mod+D" = "spawn noctalia msg panel-toggle launcher"
+    "Mod+Slash" = "cheatsheet-toggle"
+
+    # Panel switching
+    "Mod+A" = "spawn noctalia msg panel-toggle control-center"
+    "Mod+U" = "spawn noctalia msg panel-toggle clipboard"
+    "Mod+N" = "spawn noctalia msg panel-toggle notifications"
+
+    # Window switching/navigation (Sway-like)
+    "Mod+Tab" = "window-focus-next"
+    "Mod+Shift+Tab" = "window-focus-previous"
+    "Mod+H" = "window-focus-left"
+    "Mod+J" = "window-focus-down"
+    "Mod+K" = "window-focus-up"
+    "Mod+L" = "window-focus-right"
+    "Mod+Left" = "window-focus-left"
+    "Mod+Down" = "window-focus-down"
+    "Mod+Up" = "window-focus-up"
+    "Mod+Right" = "window-focus-right"
+
+    "Mod+Shift+H" = "window-move-left"
+    "Mod+Shift+J" = "window-move-down"
+    "Mod+Shift+K" = "window-move-up"
+    "Mod+Shift+L" = "window-move-right"
+    "Mod+Shift+Left" = "window-move-left"
+    "Mod+Shift+Down" = "window-move-down"
+    "Mod+Shift+Up" = "window-move-up"
+    "Mod+Shift+Right" = "window-move-right"
+
+    # Workspace switching/moving (Sway-like)
+    "Mod+1" = "workspace-switch --index 1"
+    "Mod+2" = "workspace-switch --index 2"
+    "Mod+3" = "workspace-switch --index 3"
+    "Mod+4" = "workspace-switch --index 4"
+    "Mod+5" = "workspace-switch --index 5"
+    "Mod+6" = "workspace-switch --index 6"
+    "Mod+7" = "workspace-switch --index 7"
+    "Mod+8" = "workspace-switch --index 8"
+    "Mod+9" = "workspace-switch --index 9"
+    "Mod+0" = "workspace-switch --index 10"
+
+    "Mod+Shift+1" = "window-move-to-workspace-silent --index 1"
+    "Mod+Shift+2" = "window-move-to-workspace-silent --index 2"
+    "Mod+Shift+3" = "window-move-to-workspace-silent --index 3"
+    "Mod+Shift+4" = "window-move-to-workspace-silent --index 4"
+    "Mod+Shift+5" = "window-move-to-workspace-silent --index 5"
+    "Mod+Shift+6" = "window-move-to-workspace-silent --index 6"
+    "Mod+Shift+7" = "window-move-to-workspace-silent --index 7"
+    "Mod+Shift+8" = "window-move-to-workspace-silent --index 8"
+    "Mod+Shift+9" = "window-move-to-workspace-silent --index 9"
+    "Mod+Shift+0" = "window-move-to-workspace-silent --index 10"
+
+    "Mod+Ctrl+Left" = "workspace-previous"
+    "Mod+Ctrl+Right" = "workspace-next"
+
+    # More sway-like tab workflow
+    "Mod+W" = "column-set-display tabbed"
+    "Mod+Shift+W" = "column-set-display normal"
+    "Mod+comma" = "column-focus-tab-previous"
+    "Mod+period" = "column-focus-tab-next"
+    "Mod+F" = "workspace-set-layout stacking"
+    "Mod+Shift+F" = "workspace-set-layout scrolling"
+    "Mod+Ctrl+F" = "workspace-set-layout master"
+    "Mod+Ctrl+Shift+F" = "workspace-set-layout dwindle"
+
+    "Mod+Shift+S" = "spawn noctalia msg session lock_and_suspend"
+    "Mod+Shift+B" = "spawn noctalia msg session lock"
+
+    "Mod+O" = "spawn zenity --question --text 'Reboot the system\nAre you sure?' && systemctl reboot"
+    "Mod+Shift+O" = "spawn zenity --question --text 'Poweroff the system\nAre you sure?' && systemctl poweroff"
+
+    "Mod+Y" = "workspace-move-to-output-next"
+    "Mod+I" = "spawn wdisplays"
+    "Mod+Shift+I" = "spawn noctalia msg settings-open display"
+    "Mod+S" = "spawn pavucontrol"
+    "Mod+P" = "spawn pass-menu"
+    "Mod+Shift+P" = "spawn pass-menu --otp"
+    "Mod+Shift+M" = "window-toggle-maximize"
+    "Mod+C" = "spawn noctalia msg screenshot-region"
+
+    "XF86AudioRaiseVolume" = "spawn noctalia msg volume-up"
+    "XF86AudioLowerVolume" = "spawn noctalia msg volume-down"
+    "XF86AudioMute" = "spawn noctalia msg volume-mute"
+    "XF86AudioMicMute" = "spawn noctalia msg mic-mute"
+
+    "XF86MonBrightnessUp" = "spawn noctalia msg brightness-up"
+    "XF86MonBrightnessDown" = "spawn noctalia msg brightness-down"
+  '';
+
+  home.packages = with pkgs; [
+    pass-menu
+    pavucontrol
+    wdisplays
+  ];
+
+  services.udiskie = {
+    # needs `udisks2.enable` = true in NixOS config
+    enable = true;
+    tray = "auto";
+  };
+
+  xdg.configFile."kanshi/config".source = "${kanshiConfig}/kanshi/config";
+  systemd.user.services.kanshi = {
+    Unit = {
+      Description = "Kanshi output auto-configuration";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.kanshi}/bin/kanshi";
+      Restart = "always";
+      RestartSec = 1;
+      Environment = "XDG_CONFIG_HOME=${kanshiConfig}";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  services.systembus-notify.enable = true;
+
+}
