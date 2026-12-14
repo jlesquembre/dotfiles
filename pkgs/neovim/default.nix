@@ -380,7 +380,7 @@ let
     pkgs.postgres-language-server
 
     # Formatters
-    pkgs.prettier
+    pkgs.oxfmt
     # pkgs.biome
     pkgs.black
     pkgs.isort
