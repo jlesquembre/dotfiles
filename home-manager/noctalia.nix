@@ -60,11 +60,32 @@ let
 in
 {
 
+  xdg.configFile."hypr/hyprland.lua".source = ./hypr/hyprland.lua;
+
   programs.noctalia = {
     enable = true;
     package = null;
     checkConfig = true;
     settings = {
+      plugins = {
+        enabled = [ "kenn/keybind-cheatsheet" ];
+        auto_update = "all";
+        source = [
+          {
+            name = "official";
+            kind = "git";
+            location = "https://github.com/noctalia-dev/official-plugins";
+            enabled = true;
+          }
+          {
+            name = "community";
+            kind = "git";
+            location = "https://github.com/noctalia-dev/community-plugins";
+            enabled = true;
+          }
+        ];
+      };
+
       shell = {
         show_close_buttons = true;
         launcher = {
@@ -121,6 +142,7 @@ in
         position = "bottom";
         thickness = 44;
         reserve_space = true;
+        capsule = true;
         start = [
           "launcher"
           "wallpaper"
@@ -128,24 +150,52 @@ in
         ];
         center = [ "clock" ];
         end = [
+          # system
           "cpu"
           "ram"
           "disk"
-          "media"
-          "tray"
-          "notifications"
-          "clipboard"
+
+          # connectivity
           "network"
           "bluetooth"
+
+          # audio/display
           "volume"
           "brightness"
+          "caffeine"
+
+          # status
           "battery"
+          "notifications"
+          "clipboard"
+
+          # media/tray
+          "media"
+          "tray"
+
+          # controls
           "control-center"
           "session"
         ];
       };
 
       widget = {
+        launcher = {
+          type = "launcher";
+          capsule = false;
+        };
+        wallpaper = {
+          type = "wallpaper";
+          capsule = false;
+        };
+        workspaces = {
+          type = "workspaces";
+          capsule = false;
+        };
+        clock = {
+          type = "clock";
+          capsule = false;
+        };
         cpu = {
           type = "sysmon";
           stat = "cpu_usage";
@@ -187,6 +237,20 @@ in
             timeout = 1800.0;
             action = "lock_and_suspend";
           };
+        };
+      };
+
+      wallpaper = {
+        enabled = true;
+        directory = "${../dotfiles/img}";
+        fill_mode = "crop";
+        transition_on_startup = false;
+        automation = {
+          enabled = false;
+          interval_seconds = 1800;
+          order = "random";
+          pause_on_fullscreen = false;
+          recursive = false;
         };
       };
     };
@@ -239,119 +303,119 @@ in
     '';
   };
 
-  xdg.configFile."umbriel/config.toml".text = ''
-    [input.keyboard]
-    layout = "isodev"
-
-    [layout]
-    mode = "stacking"
-
-    [layout.tabs]
-    default_display = "tabbed"
-    wrap_focus = true
-    scroll_switches_tabs = true
-
-    [appearance.tab_bar]
-    style = "titles"
-    title_format = "{title}"
-    position = "top"
-    visible = true
-    title_align = "center"
-
-    [keybinds]
-    # Keep close to old Sway shortcuts where it makes sense.
-    "Mod" = "spawn noctalia msg panel-toggle launcher"
-    "Mod+Return" = "spawn ghostty"
-    "Mod+Space" = "spawn ghostty -e fish"
-    "Mod+Shift+Space" = "spawn alacritty"
-    "Mod+D" = "spawn noctalia msg panel-toggle launcher"
-    "Mod+Slash" = "cheatsheet-toggle"
-
-    # Panel switching
-    "Mod+A" = "spawn noctalia msg panel-toggle control-center"
-    "Mod+U" = "spawn noctalia msg panel-toggle clipboard"
-    "Mod+N" = "spawn noctalia msg panel-toggle notifications"
-
-    # Window switching/navigation (Sway-like)
-    "Mod+Tab" = "window-focus-next"
-    "Mod+Shift+Tab" = "window-focus-previous"
-    "Mod+H" = "window-focus-left"
-    "Mod+J" = "window-focus-down"
-    "Mod+K" = "window-focus-up"
-    "Mod+L" = "window-focus-right"
-    "Mod+Left" = "window-focus-left"
-    "Mod+Down" = "window-focus-down"
-    "Mod+Up" = "window-focus-up"
-    "Mod+Right" = "window-focus-right"
-
-    "Mod+Shift+H" = "window-move-left"
-    "Mod+Shift+J" = "window-move-down"
-    "Mod+Shift+K" = "window-move-up"
-    "Mod+Shift+L" = "window-move-right"
-    "Mod+Shift+Left" = "window-move-left"
-    "Mod+Shift+Down" = "window-move-down"
-    "Mod+Shift+Up" = "window-move-up"
-    "Mod+Shift+Right" = "window-move-right"
-
-    # Workspace switching/moving (Sway-like)
-    "Mod+1" = "workspace-switch --index 1"
-    "Mod+2" = "workspace-switch --index 2"
-    "Mod+3" = "workspace-switch --index 3"
-    "Mod+4" = "workspace-switch --index 4"
-    "Mod+5" = "workspace-switch --index 5"
-    "Mod+6" = "workspace-switch --index 6"
-    "Mod+7" = "workspace-switch --index 7"
-    "Mod+8" = "workspace-switch --index 8"
-    "Mod+9" = "workspace-switch --index 9"
-    "Mod+0" = "workspace-switch --index 10"
-
-    "Mod+Shift+1" = "window-move-to-workspace-silent --index 1"
-    "Mod+Shift+2" = "window-move-to-workspace-silent --index 2"
-    "Mod+Shift+3" = "window-move-to-workspace-silent --index 3"
-    "Mod+Shift+4" = "window-move-to-workspace-silent --index 4"
-    "Mod+Shift+5" = "window-move-to-workspace-silent --index 5"
-    "Mod+Shift+6" = "window-move-to-workspace-silent --index 6"
-    "Mod+Shift+7" = "window-move-to-workspace-silent --index 7"
-    "Mod+Shift+8" = "window-move-to-workspace-silent --index 8"
-    "Mod+Shift+9" = "window-move-to-workspace-silent --index 9"
-    "Mod+Shift+0" = "window-move-to-workspace-silent --index 10"
-
-    "Mod+Ctrl+Left" = "workspace-previous"
-    "Mod+Ctrl+Right" = "workspace-next"
-
-    # More sway-like tab workflow
-    "Mod+W" = "column-set-display tabbed"
-    "Mod+Shift+W" = "column-set-display normal"
-    "Mod+comma" = "column-focus-tab-previous"
-    "Mod+period" = "column-focus-tab-next"
-    "Mod+F" = "workspace-set-layout stacking"
-    "Mod+Shift+F" = "workspace-set-layout scrolling"
-    "Mod+Ctrl+F" = "workspace-set-layout master"
-    "Mod+Ctrl+Shift+F" = "workspace-set-layout dwindle"
-
-    "Mod+Shift+S" = "spawn noctalia msg session lock_and_suspend"
-    "Mod+Shift+B" = "spawn noctalia msg session lock"
-
-    "Mod+O" = "spawn zenity --question --text 'Reboot the system\nAre you sure?' && systemctl reboot"
-    "Mod+Shift+O" = "spawn zenity --question --text 'Poweroff the system\nAre you sure?' && systemctl poweroff"
-
-    "Mod+Y" = "workspace-move-to-output-next"
-    "Mod+I" = "spawn wdisplays"
-    "Mod+Shift+I" = "spawn noctalia msg settings-open display"
-    "Mod+S" = "spawn pavucontrol"
-    "Mod+P" = "spawn pass-menu"
-    "Mod+Shift+P" = "spawn pass-menu --otp"
-    "Mod+Shift+M" = "window-toggle-maximize"
-    "Mod+C" = "spawn noctalia msg screenshot-region"
-
-    "XF86AudioRaiseVolume" = "spawn noctalia msg volume-up"
-    "XF86AudioLowerVolume" = "spawn noctalia msg volume-down"
-    "XF86AudioMute" = "spawn noctalia msg volume-mute"
-    "XF86AudioMicMute" = "spawn noctalia msg mic-mute"
-
-    "XF86MonBrightnessUp" = "spawn noctalia msg brightness-up"
-    "XF86MonBrightnessDown" = "spawn noctalia msg brightness-down"
-  '';
+  # xdg.configFile."umbriel/config.toml".text = ''
+  #   [input.keyboard]
+  #   layout = "isodev"
+  #
+  #   [layout]
+  #   mode = "stacking"
+  #
+  #   [layout.tabs]
+  #   default_display = "tabbed"
+  #   wrap_focus = true
+  #   scroll_switches_tabs = true
+  #
+  #   [appearance.tab_bar]
+  #   style = "titles"
+  #   title_format = "{title}"
+  #   position = "top"
+  #   visible = true
+  #   title_align = "center"
+  #
+  #   [keybinds]
+  #   # Keep close to old Sway shortcuts where it makes sense.
+  #   "Mod" = "spawn noctalia msg panel-toggle launcher"
+  #   "Mod+Return" = "spawn ghostty"
+  #   "Mod+Space" = "spawn ghostty -e fish"
+  #   "Mod+Shift+Space" = "spawn alacritty"
+  #   "Mod+D" = "spawn noctalia msg panel-toggle launcher"
+  #   "Mod+Slash" = "cheatsheet-toggle"
+  #
+  #   # Panel switching
+  #   "Mod+A" = "spawn noctalia msg panel-toggle control-center"
+  #   "Mod+U" = "spawn noctalia msg panel-toggle clipboard"
+  #   "Mod+N" = "spawn noctalia msg panel-toggle notifications"
+  #
+  #   # Window switching/navigation (Sway-like)
+  #   "Mod+Tab" = "window-focus-next"
+  #   "Mod+Shift+Tab" = "window-focus-previous"
+  #   "Mod+H" = "window-focus-left"
+  #   "Mod+J" = "window-focus-down"
+  #   "Mod+K" = "window-focus-up"
+  #   "Mod+L" = "window-focus-right"
+  #   "Mod+Left" = "window-focus-left"
+  #   "Mod+Down" = "window-focus-down"
+  #   "Mod+Up" = "window-focus-up"
+  #   "Mod+Right" = "window-focus-right"
+  #
+  #   "Mod+Shift+H" = "window-move-left"
+  #   "Mod+Shift+J" = "window-move-down"
+  #   "Mod+Shift+K" = "window-move-up"
+  #   "Mod+Shift+L" = "window-move-right"
+  #   "Mod+Shift+Left" = "window-move-left"
+  #   "Mod+Shift+Down" = "window-move-down"
+  #   "Mod+Shift+Up" = "window-move-up"
+  #   "Mod+Shift+Right" = "window-move-right"
+  #
+  #   # Workspace switching/moving (Sway-like)
+  #   "Mod+1" = "workspace-switch --index 1"
+  #   "Mod+2" = "workspace-switch --index 2"
+  #   "Mod+3" = "workspace-switch --index 3"
+  #   "Mod+4" = "workspace-switch --index 4"
+  #   "Mod+5" = "workspace-switch --index 5"
+  #   "Mod+6" = "workspace-switch --index 6"
+  #   "Mod+7" = "workspace-switch --index 7"
+  #   "Mod+8" = "workspace-switch --index 8"
+  #   "Mod+9" = "workspace-switch --index 9"
+  #   "Mod+0" = "workspace-switch --index 10"
+  #
+  #   "Mod+Shift+1" = "window-move-to-workspace-silent --index 1"
+  #   "Mod+Shift+2" = "window-move-to-workspace-silent --index 2"
+  #   "Mod+Shift+3" = "window-move-to-workspace-silent --index 3"
+  #   "Mod+Shift+4" = "window-move-to-workspace-silent --index 4"
+  #   "Mod+Shift+5" = "window-move-to-workspace-silent --index 5"
+  #   "Mod+Shift+6" = "window-move-to-workspace-silent --index 6"
+  #   "Mod+Shift+7" = "window-move-to-workspace-silent --index 7"
+  #   "Mod+Shift+8" = "window-move-to-workspace-silent --index 8"
+  #   "Mod+Shift+9" = "window-move-to-workspace-silent --index 9"
+  #   "Mod+Shift+0" = "window-move-to-workspace-silent --index 10"
+  #
+  #   "Mod+Ctrl+Left" = "workspace-previous"
+  #   "Mod+Ctrl+Right" = "workspace-next"
+  #
+  #   # More sway-like tab workflow
+  #   "Mod+W" = "column-set-display tabbed"
+  #   "Mod+Shift+W" = "column-set-display normal"
+  #   "Mod+comma" = "column-focus-tab-previous"
+  #   "Mod+period" = "column-focus-tab-next"
+  #   "Mod+F" = "workspace-set-layout stacking"
+  #   "Mod+Shift+F" = "workspace-set-layout scrolling"
+  #   "Mod+Ctrl+F" = "workspace-set-layout master"
+  #   "Mod+Ctrl+Shift+F" = "workspace-set-layout dwindle"
+  #
+  #   "Mod+Shift+S" = "spawn noctalia msg session lock_and_suspend"
+  #   "Mod+Shift+B" = "spawn noctalia msg session lock"
+  #
+  #   "Mod+O" = "spawn zenity --question --text 'Reboot the system\nAre you sure?' && systemctl reboot"
+  #   "Mod+Shift+O" = "spawn zenity --question --text 'Poweroff the system\nAre you sure?' && systemctl poweroff"
+  #
+  #   "Mod+Y" = "workspace-move-to-output-next"
+  #   "Mod+I" = "spawn wdisplays"
+  #   "Mod+Shift+I" = "spawn noctalia msg settings-open display"
+  #   "Mod+S" = "spawn pavucontrol"
+  #   "Mod+P" = "spawn pass-menu"
+  #   "Mod+Shift+P" = "spawn pass-menu --otp"
+  #   "Mod+Shift+M" = "window-toggle-maximize"
+  #   "Mod+C" = "spawn noctalia msg screenshot-region"
+  #
+  #   "XF86AudioRaiseVolume" = "spawn noctalia msg volume-up"
+  #   "XF86AudioLowerVolume" = "spawn noctalia msg volume-down"
+  #   "XF86AudioMute" = "spawn noctalia msg volume-mute"
+  #   "XF86AudioMicMute" = "spawn noctalia msg mic-mute"
+  #
+  #   "XF86MonBrightnessUp" = "spawn noctalia msg brightness-up"
+  #   "XF86MonBrightnessDown" = "spawn noctalia msg brightness-down"
+  # '';
 
   home.packages = with pkgs; [
     pass-menu

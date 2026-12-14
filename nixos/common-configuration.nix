@@ -212,10 +212,6 @@ in
     };
   };
   security.rtkit.enable = true;
-  xdg.portal = {
-    enable = true;
-    wlr.enable = true;
-  };
 
   # services.dbus.packages = with pkgs; [ gnome3.dconf ];
   # services.gnome3.gnome-remote-desktop.enable = true;
@@ -225,10 +221,16 @@ in
 
   services.systembus-notify.enable = true;
 
-  programs.umbriel.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
   programs.noctalia = {
     enable = true;
-    systemd.enable = true;
+    systemd = {
+      enable = true;
+      target = "graphical-session.target";
+    };
     recommendedServices.enable = false;
   };
 

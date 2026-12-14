@@ -244,8 +244,8 @@ in
     pkgs.sops
 
     # screenshot utils
-    flameshot
-    xfce4-screenshooter
+    grim
+    slurp
 
     # screencasts
     asciinema
