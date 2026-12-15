@@ -58,10 +58,15 @@
     let
       system = "x86_64-linux";
       username = "jlle";
+
+      overlays = [
+        (import ./overlays { })
+      ];
+
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
-        overlays = [ (import ./overlays { }) ];
+        inherit overlays;
       };
       ageKeyFile = "/etc/nixos/key.txt";
       utils = (
@@ -139,7 +144,7 @@
         pkgs = import nixpkgs {
           inherit system;
           config.allowUnfree = true;
-          overlays = [ (import ./overlays { }) ];
+          inherit overlays;
         };
         nix-medley = inputs.nix-medley.lib pkgs;
         utils = (import ./lib { inherit pkgs; });

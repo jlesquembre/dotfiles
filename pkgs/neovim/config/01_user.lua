@@ -29,6 +29,8 @@ local function custom_colors(color_name)
   hi.ErrorMsg = { guibg = bg }
   hi.Conceal = { guibg = "none" }
   hi.Cursor = { guibg = bg }
+  hi.MCursor = { guifg = c.base00, guibg = "#ff79c6", gui = "bold" }
+  hi.MCursorVisual = { guibg = "#3a2233", gui = "underline" }
 
   hi.MatchParen = { guifg = c.base05, guibg = c.base03, gui = "bold,italic" }
 
