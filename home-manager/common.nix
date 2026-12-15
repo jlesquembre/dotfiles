@@ -54,7 +54,6 @@ in
   home.packages = with pkgs; [
 
     extra-pkgs.nvim
-    # inputs.githud.packages."${system}".default
     # inputs.ghostty.packages.${system}.default
     caddy
     # deadbeef # ???
@@ -418,11 +417,6 @@ in
   home.file.tigrc = {
     source = "${dotfiles}/tigrc";
     target = ".tigrc";
-  };
-
-  home.file.githudrc = {
-    source = "${dotfiles}/githudrc";
-    target = ".githudrc";
   };
 
   home.file.".curlrc".text = ''
@@ -1186,12 +1180,6 @@ in
         variable = "KUBEPROMPT_VAL";
         format = ''(\[[$env_value](yellow)\])'';
       };
-      # custom.githud = {
-      #   symbol = " ";
-      #   style = "bold white";
-      #   command = "githud";
-      #   detect_folders = [ ".git" ];
-      # };
       # git_branch = {
       #   symbol = " ";
       #   disabled = true;
