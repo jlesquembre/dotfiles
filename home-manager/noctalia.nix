@@ -47,15 +47,33 @@ let
       prompt="OTP > "
     fi
 
-    password=$(printf '%s\n' "''${password_files[@]}" | "${pkgs.noctalia}/bin/noctalia" dmenu -p "$prompt")
+    noctalia=${pkgs.noctalia}/bin/noctalia
+    password=$(printf '%s\n' "''${password_files[@]}" | "$noctalia" dmenu -p "$prompt")
 
     [[ -n $password ]] || exit
 
-    if [[ $otp -eq 0 ]]; then
-      pass show -c "$password" 2>/dev/null
-    else
-      pass otp -c "$password" 2>/dev/null
+    notify() { ${pkgs.libnotify}/bin/notify-send -u critical "pass-menu" "$1"; }
+
+    cmd=show
+    [[ $otp -eq 1 ]] && cmd=otp
+
+    secret=$(pass "$cmd" "$password" | head -n 1)
+    if [[ -z $secret ]]; then
+      notify "Failed to decrypt $password"
+      exit 1
     fi
+
+    if ! "$noctalia" msg clipboard-copy "$secret" >/dev/null; then
+      notify "Failed to copy $password to the clipboard"
+      exit 1
+    fi
+
+    # Clear after PASSWORD_STORE_CLIP_TIME if the secret is still there.
+    (
+      sleep "''${PASSWORD_STORE_CLIP_TIME:-45}"
+      [[ $("$noctalia" msg clipboard-text) == "$secret" ]] &&
+        ${pkgs.wl-clipboard}/bin/wl-copy --clear
+    ) </dev/null >/dev/null 2>&1 &
   '';
 in
 {
