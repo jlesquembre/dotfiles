@@ -343,6 +343,8 @@ in
     # "video/*" = "mpv.desktop";
     # "text/*" = "nvim.desktop";
     "image/png" = "org.xfce.ristretto.desktop";
+    # Folders (xdg-open fallback for "Show in folder").
+    "inode/directory" = "dev.noctalia.luciole.desktop";
     # "image/*" = "imv.desktop";
   };
 

@@ -63,6 +63,17 @@ in
     org.freedesktop.impl.portal.FileChooser=luciole
   '';
 
+  # Luciole base config (it never writes this file; UI changes go to
+  # settings.toml, which overrides it). Hyprland draws no title bars, so let
+  # Luciole draw its own frame with close/minimize/maximize buttons.
+  # Reference: https://github.com/noctalia-dev/luciole/blob/main/docs/user/configuration.md
+  xdg.configFile."luciole/config.toml".source = pkgs.writers.writeTOML "luciole-config.toml" {
+    schema_version = 1;
+    browser = {
+      use_ssd = false;
+    };
+  };
+
   programs.noctalia = {
     enable = true;
     package = null;
