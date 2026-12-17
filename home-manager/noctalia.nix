@@ -111,6 +111,9 @@ in
           launcher_position = "center";
           clipboard_placement = "floating";
           clipboard_position = "center";
+          # Open Control Center (clock calendar, network, volume, ...) next to
+          # the clicked bar widget instead of centered on the bar.
+          open_near_click_control_center = true;
         };
         screenshot = {
           copy_to_clipboard = true;
@@ -155,12 +158,16 @@ in
         thickness = 44;
         reserve_space = true;
         capsule = true;
+        # Full monitor width (default insets 100px from each end).
+        margin_ends = 0;
         start = [
           "launcher"
-          "wallpaper"
+          # "wallpaper"
           "workspaces"
         ];
-        center = [ "clock" ];
+        # Clock lives at the end of `end`: a centered clock gets covered when
+        # the right lane grows (tray, media title).
+        center = [ ];
         end = [
           # system
           "cpu"
@@ -188,6 +195,8 @@ in
           # controls
           "control-center"
           "session"
+
+          "clock"
         ];
       };
 
@@ -196,10 +205,10 @@ in
           type = "launcher";
           capsule = false;
         };
-        wallpaper = {
-          type = "wallpaper";
-          capsule = false;
-        };
+        # wallpaper = {
+        #   type = "wallpaper";
+        #   capsule = false;
+        # };
         workspaces = {
           type = "workspaces";
           capsule = false;
@@ -219,6 +228,10 @@ in
         disk = {
           type = "sysmon";
           stat = "disk_free";
+        };
+        media = {
+          type = "media";
+          max_length = 170;
         };
       };
 
