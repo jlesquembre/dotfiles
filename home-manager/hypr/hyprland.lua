@@ -2,6 +2,8 @@
 -- Ported from home-manager/sway.nix keybindings.
 
 local mod = "SUPER"
+local monitors = require("lib.monitors")
+local windows = require("lib.windows")
 
 -- Keyboard layout
 hl.config({
@@ -78,46 +80,36 @@ hl.bind(mod .. " + 8", hl.dsp.focus({ workspace = "8" }), { description = "Focus
 hl.bind(mod .. " + 9", hl.dsp.focus({ workspace = "9" }), { description = "Focus workspace 9" })
 hl.bind(mod .. " + 0", hl.dsp.focus({ workspace = "10" }), { description = "Focus workspace 10" })
 
-local function move_current_tab_to_workspace(workspace)
-  local win = hl.get_active_window()
-  if not win or not win.address then
-    return
-  end
-
-  local selector = "address:" .. tostring(win.address)
-  hl.dispatch(hl.dsp.window.move({ window = selector, out_of_group = true }))
-  hl.dispatch(hl.dsp.window.move({ window = selector, workspace = workspace, follow = false }))
-end
 
 hl.bind(mod .. " + SHIFT + 1", function()
-  move_current_tab_to_workspace("1")
+  windows.move_current_tab_to_workspace("1")
 end, { description = "Send window/tab to workspace 1" })
 hl.bind(mod .. " + SHIFT + 2", function()
-  move_current_tab_to_workspace("2")
+  windows.move_current_tab_to_workspace("2")
 end, { description = "Send window/tab to workspace 2" })
 hl.bind(mod .. " + SHIFT + 3", function()
-  move_current_tab_to_workspace("3")
+  windows.move_current_tab_to_workspace("3")
 end, { description = "Send window/tab to workspace 3" })
 hl.bind(mod .. " + SHIFT + 4", function()
-  move_current_tab_to_workspace("4")
+  windows.move_current_tab_to_workspace("4")
 end, { description = "Send window/tab to workspace 4" })
 hl.bind(mod .. " + SHIFT + 5", function()
-  move_current_tab_to_workspace("5")
+  windows.move_current_tab_to_workspace("5")
 end, { description = "Send window/tab to workspace 5" })
 hl.bind(mod .. " + SHIFT + 6", function()
-  move_current_tab_to_workspace("6")
+  windows.move_current_tab_to_workspace("6")
 end, { description = "Send window/tab to workspace 6" })
 hl.bind(mod .. " + SHIFT + 7", function()
-  move_current_tab_to_workspace("7")
+  windows.move_current_tab_to_workspace("7")
 end, { description = "Send window/tab to workspace 7" })
 hl.bind(mod .. " + SHIFT + 8", function()
-  move_current_tab_to_workspace("8")
+  windows.move_current_tab_to_workspace("8")
 end, { description = "Send window/tab to workspace 8" })
 hl.bind(mod .. " + SHIFT + 9", function()
-  move_current_tab_to_workspace("9")
+  windows.move_current_tab_to_workspace("9")
 end, { description = "Send window/tab to workspace 9" })
 hl.bind(mod .. " + SHIFT + 0", function()
-  move_current_tab_to_workspace("10")
+  windows.move_current_tab_to_workspace("10")
 end, { description = "Send window/tab to workspace 10" })
 
 -- 3. Session / power
@@ -142,10 +134,7 @@ hl.bind(
 
 -- 4. Apps / tools
 hl.bind(mod .. " + I", hl.dsp.exec_cmd("wdisplays"), { description = "Open display settings" })
--- Monitor profiles (replaces kanshi). The first profile whose `match` is found
--- in an external monitor's description (or equals its name) wins. Unknown
--- externals keep the internal panel on. Mod+Shift+I overrides the profile's
--- internal-panel state until the next hotplug.
+-- Monitor profiles (replaces kanshi), see lib/monitors.lua.
 local monitor_profiles = {
   { match = "Dell Inc. DELL S2722QC 54PYLD3", scale = 1.5, internal = false },
   { match = "Goldstar Company Ltd LG HDR 4K 0x0000972A", scale = 1.7, internal = false },
@@ -153,124 +142,9 @@ local monitor_profiles = {
   { match = "HDMI-A-2", internal = false },
 }
 
--- Runtime monitor changes are applied via config reload: a monitor that was
--- disabled when Hyprland first connected it (startup, resume) cannot be
--- re-enabled by hl.monitor() at runtime in 0.57.2, only by a reload.
--- State survives reloads in a runtime file: line 1 = sorted external output
--- names, line 2 = internal override ("on", "off" or empty). Enabling/disabling
--- eDP also fires monitor.added/removed, so hotplug only counts when the
--- external set changes.
-local state_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-monitor-state"
+monitors.setup(monitor_profiles)
 
-local function read_state()
-  local f = io.open(state_file, "r")
-  if not f then
-    return nil, nil
-  end
-  local sig = f:read("l")
-  local ov = f:read("l")
-  f:close()
-  if ov == "on" then
-    return sig, true
-  elseif ov == "off" then
-    return sig, false
-  end
-  return sig, nil
-end
-
-local function write_state(sig, override)
-  local f = io.open(state_file, "w")
-  if f then
-    f:write(sig, "\n", override == nil and "" or (override and "on" or "off"), "\n")
-    f:close()
-  end
-end
-
-local function find_profile(m)
-  for _, p in ipairs(monitor_profiles) do
-    if m.name == p.match or (m.description or ""):find(p.match, 1, true) then
-      return p
-    end
-  end
-  return nil
-end
-
-local function scan_monitors()
-  local internal, externals, names = nil, {}, {}
-  for _, m in ipairs(hl.get_monitors({ all = true }) or {}) do
-    if m.name:match("^eDP") then
-      internal = m
-    else
-      table.insert(externals, m)
-      table.insert(names, m.name)
-    end
-  end
-  table.sort(names)
-  return internal, externals, table.concat(names, ",")
-end
-
--- Declares rules for the current outputs. Runs on every config (re)load.
-local function apply_monitor_profiles()
-  local internal, externals, sig = scan_monitors()
-
-  local internal_on = true
-  for _, m in ipairs(externals) do
-    local p = find_profile(m)
-    hl.monitor({
-      output = m.name,
-      mode = "preferred",
-      position = p and "0x0" or "auto",
-      scale = p and p.scale or "auto",
-    })
-    if p and p.internal == false then
-      internal_on = false
-    end
-  end
-
-  local saved_sig, override = read_state()
-  if saved_sig ~= sig or #externals == 0 then
-    override = nil
-  end
-  write_state(sig, override)
-  if override ~= nil then
-    internal_on = override
-  end
-
-  if internal then
-    hl.monitor({
-      output = internal.name,
-      disabled = not internal_on,
-      mode = "preferred",
-      position = "auto",
-      scale = "auto",
-    })
-  end
-end
-
-local function toggle_external_only()
-  local internal, externals, sig = scan_monitors()
-  if not internal or #externals == 0 then
-    return
-  end
-  write_state(sig, not internal.enabled)
-  hl.dispatch(hl.dsp.reload_config())
-end
-
-local function on_hotplug(m)
-  local external_event = type(m) == "userdata" or type(m) == "table"
-  external_event = external_event and m.name ~= nil and not m.name:match("^eDP")
-  local _, _, sig = scan_monitors()
-  local saved_sig = read_state()
-  if external_event or sig ~= saved_sig then
-    hl.dispatch(hl.dsp.reload_config())
-  end
-end
-
-apply_monitor_profiles()
-hl.on("monitor.added", on_hotplug)
-hl.on("monitor.removed", on_hotplug)
-
-hl.bind(mod .. " + SHIFT + I", toggle_external_only, { description = "Toggle external-only vs all monitors" })
+hl.bind(mod .. " + SHIFT + I", monitors.toggle_external_only, { description = "Toggle external-only vs all monitors" })
 hl.bind(mod .. " + S", hl.dsp.exec_cmd("pavucontrol"), { description = "Open audio mixer" })
 hl.bind(mod .. " + P", hl.dsp.exec_cmd("pass-menu"), { description = "Open password picker" })
 hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("pass-menu --otp"), { description = "Open OTP picker" })
@@ -288,30 +162,8 @@ hl.bind(
 )
 
 -- 5. Tab/group workflow
--- Mod+T behavior:
--- - not grouped: create/join a group in `direction`
--- - grouped with >1 members: move only current window out
--- - grouped with 1 member: toggle to dissolve the singleton group
-local function group_if_not_grouped(direction)
-  local win = hl.get_active_window()
-  if not win then
-    return
-  end
-
-  if win.group ~= nil then
-    local members = win.group.members or {}
-    if #members <= 1 then
-      hl.dispatch(hl.dsp.group.toggle())
-    else
-      hl.dispatch(hl.dsp.window.move({ out_of_group = true }))
-    end
-  else
-    hl.dispatch(hl.dsp.group.toggle())
-  end
-end
-
 hl.bind(mod .. " + T", function()
-  group_if_not_grouped("r")
+  windows.group_if_not_grouped("r")
 end, { description = "Toggle group / detach current" })
 
 -- Move only the focused tab/window out of its group.

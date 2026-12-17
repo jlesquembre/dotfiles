@@ -53,6 +53,7 @@ in
 {
 
   xdg.configFile."hypr/hyprland.lua".source = ./hypr/hyprland.lua;
+  xdg.configFile."hypr/lib".source = ./hypr/lib;
 
   # Use luciole for portal file dialogs (Chrome save/open, etc.).
   # Overrides the system hyprland-portals.conf (default=hyprland;gtk).
