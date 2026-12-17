@@ -216,6 +216,7 @@ in
         clock = {
           type = "clock";
           capsule = false;
+          format = "{:%d %b %H:%M}";
         };
         cpu = {
           type = "sysmon";
@@ -268,6 +269,10 @@ in
       wallpaper = {
         enabled = true;
         directory = "${../dotfiles/img}";
+        # Declarative wallpaper for every output (no bar widget needed).
+        # Picking one in the UI/IPC writes [wallpaper.default] to
+        # ~/.local/state/noctalia/settings.toml, which overrides this.
+        default.path = "${../dotfiles/img/nixos-bg.png}";
         fill_mode = "crop";
         transition_on_startup = false;
         automation = {
