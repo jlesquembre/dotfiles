@@ -1,31 +1,5 @@
 { pkgs, ... }:
 let
-  kanshiConfig = pkgs.writeTextFile {
-    name = "kanshi_config";
-    text = ''
-      profile {
-        output eDP-1 disable
-        output HDMI-A-2 position 0,0
-      }
-      profile {
-        output eDP-1 enable position 0,0
-      }
-      profile {
-        output eDP-1 disable
-        output "Goldstar Company Ltd LG ULTRAWIDE 0x00003BCB" enable position 0,0
-      }
-      profile {
-        output eDP-1 disable
-        output "Goldstar Company Ltd LG HDR 4K 0x0000972A" enable scale 1.7 position 0,0
-      }
-      profile {
-        output eDP-1 disable
-        output "Dell Inc. DELL S2722QC 54PYLD3" enable scale 1.5 position 0,0
-      }
-    '';
-    destination = "/kanshi/config";
-  };
-
   pass-menu = pkgs.writeScriptBin "pass-menu" ''
     #!/usr/bin/env bash
 
@@ -79,6 +53,14 @@ in
 {
 
   xdg.configFile."hypr/hyprland.lua".source = ./hypr/hyprland.lua;
+
+  # Use luciole for portal file dialogs (Chrome save/open, etc.).
+  # Overrides the system hyprland-portals.conf (default=hyprland;gtk).
+  xdg.configFile."xdg-desktop-portal/hyprland-portals.conf".text = ''
+    [preferred]
+    default=hyprland;gtk
+    org.freedesktop.impl.portal.FileChooser=luciole
+  '';
 
   programs.noctalia = {
     enable = true;
@@ -445,22 +427,6 @@ in
     # needs `udisks2.enable` = true in NixOS config
     enable = true;
     tray = "auto";
-  };
-
-  xdg.configFile."kanshi/config".source = "${kanshiConfig}/kanshi/config";
-  systemd.user.services.kanshi = {
-    Unit = {
-      Description = "Kanshi output auto-configuration";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${pkgs.kanshi}/bin/kanshi";
-      Restart = "always";
-      RestartSec = 1;
-      Environment = "XDG_CONFIG_HOME=${kanshiConfig}";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   services.systembus-notify.enable = true;
