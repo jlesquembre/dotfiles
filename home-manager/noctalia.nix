@@ -248,19 +248,19 @@ in
           "lock-and-suspend"
         ];
         behavior = {
-          lock = {
-            enabled = true;
-            timeout = 150.0;
-            action = "lock";
-          };
           screen-off = {
             enabled = true;
-            timeout = 300.0;
+            timeout = 150;
             action = "screen_off";
+          };
+          lock = {
+            enabled = true;
+            timeout = 1800;
+            action = "lock";
           };
           lock-and-suspend = {
             enabled = true;
-            timeout = 1800.0;
+            timeout = 3600;
             action = "lock_and_suspend";
           };
         };
