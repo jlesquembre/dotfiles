@@ -181,17 +181,25 @@ hl.bind(mod .. " + period", hl.dsp.group.next(), { description = "Focus next tab
 hl.bind(mod .. " + SHIFT + comma", hl.dsp.group.move_window({ forward = false }), { description = "Move tab backward" })
 hl.bind(mod .. " + SHIFT + period", hl.dsp.group.move_window({ forward = true }), { description = "Move tab forward" })
 
--- 6. Window focus (sway-like hjkl)
+-- 6. Window focus (sway-like hjkl + arrow keys)
 hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }), { description = "Focus window left" })
 hl.bind(mod .. " + J", hl.dsp.focus({ direction = "down" }), { description = "Focus window down" })
 hl.bind(mod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "Focus window up" })
 hl.bind(mod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Focus window right" })
+hl.bind(mod .. " + left", hl.dsp.focus({ direction = "left" }), { description = "Focus window left" })
+hl.bind(mod .. " + down", hl.dsp.focus({ direction = "down" }), { description = "Focus window down" })
+hl.bind(mod .. " + up", hl.dsp.focus({ direction = "up" }), { description = "Focus window up" })
+hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "Focus window right" })
 
--- Keep Sway muscle memory: move window with Mod+Shift+H/J/K/L
+-- Keep Sway muscle memory: move window with Mod+Shift+H/J/K/L (and arrow keys)
 hl.bind(mod .. " + SHIFT + H", hl.dsp.window.move({ direction = "left" }), { description = "Move window left" })
 hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }), { description = "Move window down" })
 hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "up" }), { description = "Move window up" })
 hl.bind(mod .. " + SHIFT + L", hl.dsp.window.move({ direction = "right" }), { description = "Move window right" })
+hl.bind(mod .. " + SHIFT + left", hl.dsp.window.move({ direction = "left" }), { description = "Move window left" })
+hl.bind(mod .. " + SHIFT + down", hl.dsp.window.move({ direction = "down" }), { description = "Move window down" })
+hl.bind(mod .. " + SHIFT + up", hl.dsp.window.move({ direction = "up" }), { description = "Move window up" })
+hl.bind(mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }), { description = "Move window right" })
 
 -- Move focused window INTO an existing group in a direction
 hl.bind(mod .. " + CTRL + H", hl.dsp.window.move({ into_group = "l" }), { description = "Move window into left group" })
@@ -210,6 +218,10 @@ hl.bind(
   hl.dsp.window.move({ into_group = "r" }),
   { description = "Move window into right group" }
 )
+hl.bind(mod .. " + CTRL + left", hl.dsp.window.move({ into_group = "l" }), { description = "Move window into left group" })
+hl.bind(mod .. " + CTRL + down", hl.dsp.window.move({ into_group = "d" }), { description = "Move window into lower group" })
+hl.bind(mod .. " + CTRL + up", hl.dsp.window.move({ into_group = "u" }), { description = "Move window into upper group" })
+hl.bind(mod .. " + CTRL + right", hl.dsp.window.move({ into_group = "r" }), { description = "Move window into right group" })
 
 -- 7. Mouse window move/resize (hold Mod and drag)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window with mouse" })

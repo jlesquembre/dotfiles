@@ -153,6 +153,16 @@ in
         ];
       };
 
+      osd = {
+        position = "center";
+        scale = 1.5;
+        hide_delay_ms = 1800;
+        border = true;
+        border_width = 2.0;
+        offset_x = 0;
+        offset_y = 0;
+      };
+
       bar.default = {
         position = "bottom";
         thickness = 44;
@@ -189,7 +199,7 @@ in
           "clipboard"
 
           # media/tray
-          "media"
+          # "media"
           "tray"
 
           # controls
