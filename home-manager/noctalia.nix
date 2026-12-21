@@ -1,5 +1,29 @@
 { pkgs, ... }:
 let
+  checked-hypr =
+    src:
+    pkgs.runCommand "hypr-config-checked"
+      {
+        inherit src;
+        nativeBuildInputs = [ pkgs.hyprland ];
+      }
+      ''
+        # Validate at build time; fail Home Manager build on config errors.
+        export HOME="$TMPDIR"
+        export XDG_RUNTIME_DIR="$TMPDIR/runtime"
+        mkdir -p "$XDG_RUNTIME_DIR"
+
+        cp -R "$src" "$out"
+
+        # `require("lib.*")` in hyprland.lua resolves via ./lib relative to CWD.
+        cd "$out"
+
+        if ! hyprland --verify-config -c "$out/hyprland.lua" > "$TMPDIR/hypr-verify.log" 2>&1; then
+          cat "$TMPDIR/hypr-verify.log"
+          exit 1
+        fi
+      '';
+
   pass-menu = pkgs.writeScriptBin "pass-menu" ''
     #!/usr/bin/env bash
 
@@ -52,8 +76,7 @@ let
 in
 {
 
-  xdg.configFile."hypr/hyprland.lua".source = ./hypr/hyprland.lua;
-  xdg.configFile."hypr/lib".source = ./hypr/lib;
+  xdg.configFile."hypr".source = checked-hypr ./hypr;
 
   # Use luciole for portal file dialogs (Chrome save/open, etc.).
   # Overrides the system hyprland-portals.conf (default=hyprland;gtk).
@@ -161,6 +184,10 @@ in
         border_width = 2.0;
         offset_x = 0;
         offset_y = 0;
+        kinds = {
+          # Disable "now playing" OSD popups while keeping other OSDs.
+          media = false;
+        };
       };
 
       bar.default = {

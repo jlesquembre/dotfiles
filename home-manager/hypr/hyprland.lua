@@ -49,6 +49,14 @@ hl.window_rule({
   group = "set",
 })
 
+-- Keep mpv startup/render transition immediate and avoid compositor effects.
+hl.window_rule({
+  match = { class = "^mpv$" },
+  no_anim = true,
+  no_blur = true,
+  opaque = true,
+})
+
 -- Make animations snappier (higher speed = shorter/faster animations).
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0.0 }, { 0.1, 1.0 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1.0 } } })
@@ -79,7 +87,6 @@ hl.bind(mod .. " + 7", hl.dsp.focus({ workspace = "7" }), { description = "Focus
 hl.bind(mod .. " + 8", hl.dsp.focus({ workspace = "8" }), { description = "Focus workspace 8" })
 hl.bind(mod .. " + 9", hl.dsp.focus({ workspace = "9" }), { description = "Focus workspace 9" })
 hl.bind(mod .. " + 0", hl.dsp.focus({ workspace = "10" }), { description = "Focus workspace 10" })
-
 
 hl.bind(mod .. " + SHIFT + 1", function()
   windows.move_current_tab_to_workspace("1")
@@ -218,10 +225,26 @@ hl.bind(
   hl.dsp.window.move({ into_group = "r" }),
   { description = "Move window into right group" }
 )
-hl.bind(mod .. " + CTRL + left", hl.dsp.window.move({ into_group = "l" }), { description = "Move window into left group" })
-hl.bind(mod .. " + CTRL + down", hl.dsp.window.move({ into_group = "d" }), { description = "Move window into lower group" })
-hl.bind(mod .. " + CTRL + up", hl.dsp.window.move({ into_group = "u" }), { description = "Move window into upper group" })
-hl.bind(mod .. " + CTRL + right", hl.dsp.window.move({ into_group = "r" }), { description = "Move window into right group" })
+hl.bind(
+  mod .. " + CTRL + left",
+  hl.dsp.window.move({ into_group = "l" }),
+  { description = "Move window into left group" }
+)
+hl.bind(
+  mod .. " + CTRL + down",
+  hl.dsp.window.move({ into_group = "d" }),
+  { description = "Move window into lower group" }
+)
+hl.bind(
+  mod .. " + CTRL + up",
+  hl.dsp.window.move({ into_group = "u" }),
+  { description = "Move window into upper group" }
+)
+hl.bind(
+  mod .. " + CTRL + right",
+  hl.dsp.window.move({ into_group = "r" }),
+  { description = "Move window into right group" }
+)
 
 -- 7. Mouse window move/resize (hold Mod and drag)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window with mouse" })
